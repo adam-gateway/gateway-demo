@@ -106,3 +106,7 @@ so Planner appears there without a restart. Your own Kubernetes settings are not
 - `docker compose ps -a` shows what is not running, and `docker compose logs <name>` says why.
 - "Port is already allocated": something else uses 3000, 8080, 8088, 8090, 8093 or 8099. Stop it, then start again.
 - To use other images, set the variables in `.env.example`.
+
+## Licence
+
+[Apache 2.0](LICENSE). The files in `vendor/` keep their own licences, named in [vendor/README.md](vendor/README.md).
