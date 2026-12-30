@@ -1,0 +1,121 @@
+# `./demo up --live`: a real model provider and a real web search instead of the scripts. .env names the provider.
+# Adam still works on the local Git server and the stand-in for GitHub, so nothing leaves this machine but the model calls and searches.
+services:
+  adam-gateway:
+    configs: [{ source: gateway-live, target: /etc/adam/gateway-live.yaml }]
+    command: ["--config", "/etc/adam/gateway-live.yaml"]
+    secrets: [redis-url, provider-api-key]
+  scripted-model:
+    profiles: [offline]
+  search:
+    build: !override ./vendor/adam-system/searxng-mcp
+    image: adam-demo-search-live
+    environment: !override { SEARCH_MCP_TOKEN: demo-search-token, WEB_SEARCH_PROVIDER: searxng, SEARXNG_URL: "http://searxng:8080" }
+    depends_on: { searxng: { condition: service_healthy } }
+  chat:
+    volumes: ["./vendor/adam-system/agents/researcher/mcp.live.json:/etc/adam/agent/subagents/researcher/mcp.json:ro"]
+  researcher:
+    volumes: ["./vendor/adam-system/agents/researcher/mcp.live.json:/etc/adam/agent/mcp.json:ro"]
+  searxng:
+    image: docker.io/searxng/searxng:2026.9.30-a9d990033
+    restart: unless-stopped
+    environment: { SEARXNG_SECRET: demo-searxng-secret, FORCE_OWNERSHIP: "false", GRANIAN_HOST: 0.0.0.0 }   # also on machines without IPv6
+    volumes: ["./vendor/adam-system/searxng/settings.yml:/etc/searxng/settings.yml:ro"]
+    healthcheck:
+      test: ["CMD", "/usr/local/searxng/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/healthz', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+secrets:
+  provider-api-key: { environment: PROVIDER_API_KEY }
+configs:
+  gateway-live:
+    content: |
+      listen: { port: 3010 }
+      identity: { mode: edge }          # who is calling comes from the edge (config/edge.Caddyfile), never from the caller
+      budget:
+        mode: enforce                   # ask adam-treasury before every call; 402 when the credit is gone
+        maxInFlight: 8
+        treasury:
+          url: http://adam-treasury:8080
+          timeoutMs: 2000
+          debit: { enabled: true }      # and charge the tokens after it
+      limits:
+        windowSecs: 60
+        redis: { url: { file: /run/secrets/redis-url } }
+        default: { perAccount: 120 }
+      responses:
+        store:
+          redis: { url: { file: /run/secrets/redis-url }, mode: single }
+        retention: 1d
+      usage: { sink: otel }
+      telemetry: { logFormat: json, logFilter: info, otlpEndpoint: "http://observability:4318" }
+      catalog:
+        baseUrl: http://127.0.0.1:8088
+        apis:
+          - anchor: /openai/v1/responses
+            title: Responses API
+            serviceDoc: [{ href: "https://github.com/adam-gateway/adam-gateway", type: text/html }]
+            status: [{ href: /readyz }]
+          - anchor: /anthropic/v1/messages
+            title: Anthropic Messages API
+            serviceDoc: [{ href: "https://github.com/adam-gateway/adam-gateway", type: text/html }]
+            status: [{ href: /readyz }]
+      providers:
+        - id: provider
+          baseUrl: ${PROVIDER_BASE_URL:?set PROVIDER_BASE_URL in .env}
+          wires: [responses]
+          upstreamWire: ${PROVIDER_WIRE:-chat_completions}
+          apiKey: { file: /run/secrets/provider-api-key }
+          readTimeoutSecs: 300
+      models:
+        - id: demo-assistant
+          name: Demo Assistant
+          description: For your own calls.
+          provider: provider
+          providerModel: ${PROVIDER_MODEL:?set PROVIDER_MODEL in .env}
+          countTokenizer: o200k_base
+          contextLength: 131072
+          maxCompletionTokens: 32768
+          supportedParameters: [tools, tool_choice, max_tokens, response_format, reasoning]
+          displayPricing: { inputNanoPerMillion: 2000000000, cachedInputNanoPerMillion: 200000000, outputNanoPerMillion: 10000000000 }
+        - id: demo-chat
+          name: Demo Chat
+          description: The model of the chat agent.
+          provider: provider
+          providerModel: ${PROVIDER_MODEL:?set PROVIDER_MODEL in .env}
+          countTokenizer: o200k_base
+          contextLength: 131072
+          maxCompletionTokens: 32768
+          supportedParameters: [tools, tool_choice, max_tokens, response_format, reasoning]
+          displayPricing: { inputNanoPerMillion: 2000000000, cachedInputNanoPerMillion: 200000000, outputNanoPerMillion: 10000000000 }
+        - id: demo-researcher
+          name: Demo Researcher
+          description: The model of the research agent.
+          provider: provider
+          providerModel: ${PROVIDER_MODEL:?set PROVIDER_MODEL in .env}
+          countTokenizer: o200k_base
+          contextLength: 131072
+          maxCompletionTokens: 32768
+          supportedParameters: [tools, tool_choice, max_tokens, response_format, reasoning]
+          displayPricing: { inputNanoPerMillion: 2000000000, cachedInputNanoPerMillion: 200000000, outputNanoPerMillion: 10000000000 }
+        - id: demo-title
+          name: Demo Title
+          description: Names the chats.
+          provider: provider
+          providerModel: ${PROVIDER_MODEL:?set PROVIDER_MODEL in .env}
+          countTokenizer: o200k_base
+          contextLength: 131072
+          maxCompletionTokens: 32768
+          supportedParameters: [tools, tool_choice, max_tokens, response_format, reasoning]
+          displayPricing: { inputNanoPerMillion: 2000000000, cachedInputNanoPerMillion: 200000000, outputNanoPerMillion: 10000000000 }
+        - id: demo-coder
+          name: Demo Coder
+          description: The model of the coding agent.
+          provider: provider
+          providerModel: ${PROVIDER_MODEL:?set PROVIDER_MODEL in .env}
+          countTokenizer: o200k_base
+          contextLength: 131072
+          maxCompletionTokens: 32768
+          supportedParameters: [tools, tool_choice, max_tokens, response_format, reasoning]
+          displayPricing: { inputNanoPerMillion: 2000000000, cachedInputNanoPerMillion: 200000000, outputNanoPerMillion: 10000000000 }

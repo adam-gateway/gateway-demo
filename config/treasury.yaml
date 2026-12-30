@@ -1,0 +1,15 @@
+# adam-treasury: a ledger in EUR. Every caller on this network is trusted (headers mode); nothing here is published to the host.
+listen: 0.0.0.0:8080
+database:
+  url_file: /run/secrets/treasury-database-url
+currencies:
+  - { id: 1, code: EUR, exponent: 2 }
+labels:
+  - { id: 1, name: main }
+auth:
+  mode: headers
+  owner_header: x-account-id
+  subject_header: x-edge-sub
+  operator_subjects: [demo-operator]
+telemetry:
+  endpoint: http://observability:4318

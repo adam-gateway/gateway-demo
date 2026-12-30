@@ -1,0 +1,5 @@
+CREATE DATABASE treasury;
+CREATE DATABASE orchestrator;
+CREATE DATABASE agents;
+CREATE DATABASE coder;
+CREATE DATABASE planner;

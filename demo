@@ -1,0 +1,39 @@
+#!/bin/sh
+# The demo in one script. ./demo up | check | platform | down   (README.md says what each does)
+set -eu
+cd "$(dirname "$0")"
+
+files="-f compose.yaml"
+live() {
+  [ -f .env ] || { echo "Copy .env.example to .env and fill in the provider first." >&2; exit 2; }
+  grep -Eq '^PROVIDER_API_KEY=.+' .env || { echo "PROVIDER_API_KEY is empty in .env." >&2; exit 2; }
+  files="-f compose.yaml -f compose.live.yaml"
+}
+
+# The cluster hangs on the demo's network, so it goes first. It holds nothing that is not made again.
+without_platform() { if [ -d .platform ]; then sh platform/run.sh down; fi; }
+
+case "${1:-}" in
+  up)
+    [ "${2:-}" = --live ] && live
+    # shellcheck disable=SC2086
+    docker compose $files up -d --remove-orphans
+    printf 'Starting'
+    i=0
+    until curl -sf -m 5 http://127.0.0.1:8090/api/state >/dev/null && curl -sf -m 5 http://127.0.0.1:8080/readyz >/dev/null; do
+      i=$((i + 1))
+      [ "$i" -le 90 ] || { printf '\nNot ready after 3 minutes. See: docker compose ps -a\n' >&2; exit 1; }
+      printf '.'; sleep 2
+    done
+    printf '\n\n  Demo page   http://127.0.0.1:8090\n  Chat        http://127.0.0.1:8080\n  Dashboards  http://127.0.0.1:3000\n\n'
+    ;;
+  check) exec docker compose exec -T console node /app/check.mjs ;;
+  platform) shift; exec sh platform/run.sh "$@" ;;
+  down) # chats, balances and branches stay
+    without_platform
+    docker compose -f compose.yaml down --remove-orphans ;;
+  reset) # also forgets the chats, the balances and Adam's branches
+    without_platform
+    docker compose -f compose.yaml down -v --remove-orphans ;;
+  *) echo "usage: ./demo up [--live] | check | platform [up|down] | down | reset" >&2; exit 2 ;;
+esac

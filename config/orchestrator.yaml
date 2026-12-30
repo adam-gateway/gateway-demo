@@ -1,0 +1,36 @@
+# adam-system: chats, and the agents that do the work. Postgres holds the only state.
+version: 1
+server:
+  environment: development
+  surfaces: [agui, thread-tools]
+  publicUrl: http://127.0.0.1:8080
+  publicOrigin: http://127.0.0.1:8080
+log: { format: json }
+database: { url: { env: DATABASE_URL } }
+agents:
+  file: agents.yaml
+  registry:                         # the agents `./demo platform` adds; until it runs, only the file's agents are there
+    url: http://planner.adam.svc:8081/registry/v1/agents
+    token: { env: AGENT_REGISTRY_TOKEN }
+    agentToken: { env: AGENT_REGISTRY_AGENT_TOKEN }
+    maxAgeSecs: 5
+# The orchestrator holds no model key: it signs its calls with a key of its own (made at the first start).
+leaf: { source: files, chainFile: /etc/orchestrator/leaf/chain.pem, keyFile: /etc/orchestrator/leaf/key.pem }
+models:
+  endpoints:
+    gateway:
+      baseUrl: http://signature-shim:8080/openai/v1
+      timeoutSecs: 20
+tasks:
+  title: { endpoint: gateway, model: demo-title }
+artifacts: { store: fs, fs: { root: /var/lib/orchestrator/artifacts } }
+threadTools:
+  url: http://orchestrator:8080
+  secret: { env: THREAD_TOOLS_SECRET }
+  allowedHosts: [orchestrator:8080]
+auth:
+  mode: jwt
+  jwt: { issuer: "http://mock-oidc:8080", audiences: [demo-chat], rolesClaim: roles }
+  defaultRole: user
+  roles:
+    user: { permissions: [agent.read, agent.invoke, thread.read, thread.write, thread.delete, artifact.read], scope: own, agents: ["*"] }

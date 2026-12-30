@@ -1,0 +1,17 @@
+# adam-beacon: messages that wait for a device until it has them.
+listen: { devicePort: 8500, internalPort: 8501, probesPort: 8502 }
+redis:
+  mode: single
+  url: { file: /run/secrets/redis-url }
+  keyPrefix: "beacon:"
+internal:
+  callers: ["svc:demo-console"]
+limits: { pollMs: 2000 }
+telemetry: { logFormat: json, otlpEndpoint: "http://observability:4318" }
+catalog:
+  baseUrl: http://127.0.0.1:8500
+  apis:
+    - anchor: /relay/v1/connect
+      title: A device's WebSocket
+      serviceDoc: [{ href: "https://github.com/adam-gateway/adam-beacon", type: text/html }]
+      status: [{ href: "http://127.0.0.1:8502/healthz" }]
