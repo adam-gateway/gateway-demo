@@ -1,0 +1,104 @@
+# The one way in. Two ports:
+#   :8080  the chat in the browser (sign-in by oauth2-proxy)
+#   :8088  the model API: an API key in, a verified account out
+{
+	admin off
+	auto_https off
+}
+
+(as_person) {
+	forward_auth oauth2-proxy:4180 {
+		uri /oauth2/auth
+		copy_headers Authorization
+	}
+}
+
+:8080 {
+	handle /oauth2/* {
+		reverse_proxy oauth2-proxy:4180
+	}
+	@public path /_next/static/* /favicon.ico /icon.svg /apple-icon.png /manifest.webmanifest /brand/*
+	handle @public {
+		reverse_proxy web:3000 {
+			header_up -Authorization
+		}
+	}
+	@anybody path /public/rpc/*
+	handle @anybody {
+		reverse_proxy orchestrator:8080 {
+			header_up -Authorization
+			header_up -X-Auth-Request-Email
+			flush_interval -1
+		}
+	}
+	@api path /api/* /rpc/*
+	handle @api {
+		import as_person
+		reverse_proxy orchestrator:8080 {
+			header_up -X-Auth-Request-Email
+			flush_interval -1
+		}
+	}
+	@health path /healthz /readyz
+	handle @health {
+		reverse_proxy orchestrator:8080
+	}
+	handle {
+		forward_auth oauth2-proxy:4180 {
+			uri /oauth2/auth
+			copy_headers Authorization
+			@unauthenticated status 401
+			handle_response @unauthenticated {
+				redir * /oauth2/start?rd={http.request.uri.path}
+			}
+		}
+		reverse_proxy web:3000
+	}
+}
+
+:8088 {
+	# The keys of the demo. A real edge looks them up or checks a signature.
+	map {header.Authorization}{header.X-Api-Key} {account} {
+		"~^(Bearer )?demo-key-team$" demo-team
+		"~^(Bearer )?demo-key-alice$" alice
+		"~^(Bearer )?demo-key-trial$" trial
+		default ""
+	}
+	# Whatever a caller claims to be is thrown away before the edge says who they are.
+	request_header -X-Edge-*
+	request_header -X-Account-Id
+
+	handle /healthz {
+		reverse_proxy adam-gateway:3010
+	}
+	handle /.well-known/api-catalog {
+		reverse_proxy adam-gateway:3010
+	}
+	@unknown vars {account} ""
+	handle @unknown {
+		header Content-Type application/json
+		respond `{"error":{"code":"invalid_api_key","message":"Unknown API key. The demo keys are in the README."}}` 401
+	}
+	handle {
+		reverse_proxy adam-gateway:3010 {
+			header_up -Authorization
+			header_up -X-Api-Key
+			header_up X-Edge-Verified 1
+			header_up X-Edge-Sub {account}
+			header_up X-Account-Id {account}
+			header_up X-Edge-Kind api_key
+			flush_interval -1
+		}
+	}
+}
+
+# Not published: the orchestrator's own calls (a chat's title), after signature-shim took the signature off. The team pays.
+:8089 {
+	request_header -X-Edge-*
+	reverse_proxy adam-gateway:3010 {
+		header_up X-Edge-Verified 1
+		header_up X-Edge-Sub demo-team
+		header_up X-Account-Id demo-team
+		header_up X-Edge-Kind svc
+	}
+}

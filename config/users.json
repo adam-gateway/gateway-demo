@@ -1,0 +1,7 @@
+{
+  "defaultUser": "demo@example.com",
+  "users": {
+    "demo@example.com": { "name": "Demo", "roles": ["user", "agent.use:planner"] },
+    "alice@example.com": { "name": "Alice", "roles": ["user", "agent.use:planner"] }
+  }
+}

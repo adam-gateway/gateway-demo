@@ -1,0 +1,92 @@
+# adam-gateway on the scripted model: no key, no cost, works offline. compose.live.yaml holds the one for a real provider.
+listen: { port: 3010 }
+identity: { mode: edge }          # who is calling comes from the edge (config/edge.Caddyfile), never from the caller
+budget:
+  mode: enforce                   # ask adam-treasury before every call; 402 when the credit is gone
+  maxInFlight: 8
+  treasury:
+    url: http://adam-treasury:8080
+    timeoutMs: 2000
+    debit: { enabled: true }      # and charge the tokens after it
+limits:
+  windowSecs: 60
+  redis: { url: { file: /run/secrets/redis-url } }
+  default: { perAccount: 120 }
+responses:
+  store:
+    redis: { url: { file: /run/secrets/redis-url }, mode: single }
+  retention: 1d
+usage: { sink: otel }
+telemetry: { logFormat: json, logFilter: info, otlpEndpoint: "http://observability:4318" }
+catalog:
+  baseUrl: http://127.0.0.1:8088
+  apis:
+    - anchor: /openai/v1/responses
+      title: Responses API
+      serviceDoc: [{ href: "https://github.com/adam-gateway/adam-gateway", type: text/html }]
+      status: [{ href: /readyz }]
+    - anchor: /anthropic/v1/messages
+      title: Anthropic Messages API
+      serviceDoc: [{ href: "https://github.com/adam-gateway/adam-gateway", type: text/html }]
+      status: [{ href: /readyz }]
+providers:
+  # Two providers with two different protocols behind one API: the gateway translates.
+  - id: scripted-chat
+    baseUrl: http://scripted-model:8080/v1
+    wires: [responses]
+    upstreamWire: chat_completions
+  - id: scripted-responses
+    baseUrl: http://scripted-model:8080/v1
+    wires: [responses]
+    keepsResponses: false
+models:
+  - id: demo-assistant
+    name: Demo Assistant
+    description: For your own calls.
+    provider: scripted-chat
+    providerModel: mock-assistant
+    countTokenizer: o200k_base
+    contextLength: 131072
+    maxCompletionTokens: 32768
+    supportedParameters: [tools, tool_choice, temperature, top_p, max_tokens, stop, response_format]
+    displayPricing: { inputNanoPerMillion: 2000000000, cachedInputNanoPerMillion: 200000000, outputNanoPerMillion: 10000000000 }
+  - id: demo-chat
+    name: Demo Chat
+    description: The model of the chat agent.
+    provider: scripted-chat
+    providerModel: mock-persona
+    countTokenizer: o200k_base
+    contextLength: 131072
+    maxCompletionTokens: 32768
+    supportedParameters: [tools, tool_choice, temperature, top_p, max_tokens, stop, response_format]
+    displayPricing: { inputNanoPerMillion: 2000000000, cachedInputNanoPerMillion: 200000000, outputNanoPerMillion: 10000000000 }
+  - id: demo-researcher
+    name: Demo Researcher
+    description: The model of the research agent.
+    provider: scripted-chat
+    providerModel: mock-researcher
+    countTokenizer: o200k_base
+    contextLength: 131072
+    maxCompletionTokens: 32768
+    supportedParameters: [tools, tool_choice, temperature, top_p, max_tokens, stop, response_format]
+    displayPricing: { inputNanoPerMillion: 2000000000, cachedInputNanoPerMillion: 200000000, outputNanoPerMillion: 10000000000 }
+  - id: demo-title
+    name: Demo Title
+    description: Names the chats.
+    provider: scripted-chat
+    providerModel: mock-title
+    countTokenizer: o200k_base
+    contextLength: 131072
+    maxCompletionTokens: 32768
+    supportedParameters: [tools, tool_choice, temperature, top_p, max_tokens, stop, response_format]
+    displayPricing: { inputNanoPerMillion: 2000000000, cachedInputNanoPerMillion: 200000000, outputNanoPerMillion: 10000000000 }
+  - id: demo-coder
+    name: Demo Coder
+    description: The model of the coding agent.
+    provider: scripted-responses
+    providerModel: mock-coder
+    countTokenizer: o200k_base
+    contextLength: 131072
+    maxCompletionTokens: 32768
+    supportedParameters: [tools, tool_choice, temperature, top_p, max_tokens, stop, response_format]
+    displayPricing: { inputNanoPerMillion: 2000000000, cachedInputNanoPerMillion: 200000000, outputNanoPerMillion: 10000000000 }

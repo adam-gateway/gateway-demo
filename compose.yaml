@@ -1,0 +1,255 @@
+# The whole solution on one machine. `./demo up` starts it; the README says what to look at.
+# Everything listens on 127.0.0.1 only, and every key and password in here is made up for this demo.
+name: adam-demo
+
+x-images:
+  coder: &coder-image ${ADAM_CODER_IMAGE:-ghcr.io/vymalo/another-adam-rs/coder:0.59.0-slim}
+  agent: &agent-image ${ADAM_AGENT_IMAGE:-ghcr.io/vymalo/another-adam-rs/agent:0.59.0}
+  wiremock: &wiremock-image wiremock/wiremock:3.13.2
+
+x-wiremock: &wiremock
+  image: *wiremock-image
+  command: ["--global-response-templating", "--disable-banner"]
+  healthcheck: { test: ["CMD", "curl", "-fsS", "http://localhost:8080/__admin/health"], interval: 3s, timeout: 3s, retries: 30 }
+
+x-agent: &agent
+  image: *agent-image
+  platform: linux/amd64
+  restart: unless-stopped
+  depends_on: &agent-needs
+    postgres: { condition: service_healthy }
+    seed: { condition: service_completed_successfully }
+    edge: { condition: service_started }
+    search: { condition: service_healthy }
+  healthcheck: { test: ["CMD", "adam-agent", "probe", "127.0.0.1:8080"], interval: 3s, timeout: 5s, retries: 40 }
+
+x-agent-env: &agent-env
+  DATABASE_URL: postgres://postgres:demo@postgres:5432/agents
+  MODEL_BASE_URL: http://edge:8088/openai/v1     # every model call goes through the gateway
+  MODEL_API_KEY: demo-key-team
+  MODEL_CONTEXT_WINDOW: "131072"
+  ADAM_AGENT_DIR: /etc/adam/agent
+  A2A_BINDINGS: standard
+  MCP_ALLOW_INSECURE: "true"                     # plain http inside this network
+  SEARCH_MCP_TOKEN: demo-search-token
+
+services:
+  # ---- The model gateway, its billing and the relay ----
+  adam-gateway:
+    image: ${ADAM_GATEWAY_IMAGE:-ghcr.io/vaam-apps/adam-gateway:6.27.0}
+    command: ["--config", "/etc/adam/gateway.yaml"]
+    restart: unless-stopped
+    secrets: [redis-url]
+    volumes: ["./config/gateway.yaml:/etc/adam/gateway.yaml:ro"]
+    depends_on:
+      redis: { condition: service_healthy }
+      seed: { condition: service_completed_successfully }
+      scripted-model: { condition: service_healthy, required: false }
+
+  adam-treasury:
+    image: ${ADAM_TREASURY_IMAGE:-ghcr.io/vaam-apps/adam-treasury:0.22.0}
+    command: ["serve", "--config", "/etc/adam/treasury.yaml"]
+    restart: unless-stopped
+    secrets: [treasury-database-url]
+    volumes: ["./config/treasury.yaml:/etc/adam/treasury.yaml:ro"]
+    depends_on: { postgres: { condition: service_healthy } }
+
+  adam-beacon:
+    image: ${ADAM_BEACON_IMAGE:-ghcr.io/vaam-apps/adam-beacon:2.0.1}
+    command: ["--config", "/etc/adam/beacon.yaml"]
+    restart: unless-stopped
+    secrets: [redis-url]
+    volumes: ["./config/beacon.yaml:/etc/adam/beacon.yaml:ro"]
+    depends_on: { redis: { condition: service_healthy } }
+
+  seed:
+    image: curlimages/curl:8.17.0
+    user: "0:0"   # writes the volume that remembers the prices are in
+    entrypoint: ["sh", "/seed.sh"]
+    volumes: ["./scripts/seed.sh:/seed.sh:ro", "seed-state:/state"]
+    depends_on: { adam-treasury: { condition: service_started } }
+    restart: "no"
+
+  # ---- Chats and agents ----
+  orchestrator:
+    image: ${ADAM_SYSTEM_IMAGE:-ghcr.io/vymalo/another-agentic-system/orchestrator:0.81.0}
+    restart: unless-stopped
+    environment:
+      ORCH_CONFIG_FILE: /etc/orchestrator/config.yaml
+      ORCH_ROLE: all
+      DATABASE_URL: postgres://postgres:demo@postgres:5432/orchestrator
+      THREAD_TOOLS_SECRET: demo-thread-tools-secret-0123456789abcdef0123456789abcdef
+      CHAT_A2A_TOKEN: demo-chat-token
+      RESEARCHER_A2A_TOKEN: demo-researcher-token
+      CODER_A2A_TOKEN: demo-coder-token
+      AGENT_REGISTRY_TOKEN: demo-registry-token
+      AGENT_REGISTRY_AGENT_TOKEN: demo-planner-token
+    volumes:
+      - ./config/orchestrator.yaml:/etc/orchestrator/config.yaml:ro
+      - ./config/agents.yaml:/etc/orchestrator/agents.yaml:ro
+      - artifacts:/var/lib/orchestrator/artifacts
+      - leaf:/etc/orchestrator/leaf:ro
+    depends_on:
+      leaf-init: { condition: service_completed_successfully }
+      postgres: { condition: service_healthy }
+      mock-oidc: { condition: service_healthy }
+
+  leaf-init:   # the orchestrator's own signing key, made once
+    build: ./vendor/adam-system/model-unwrap
+    user: "0:0"
+    entrypoint: ["sh", "/app/init-leaf.sh", "/leaf"]
+    volumes: ["leaf:/leaf"]
+    restart: "no"
+
+  signature-shim:   # a stand-in: in production the edge checks the orchestrator's signature; here it is only taken off
+    build: ./vendor/adam-system/model-unwrap
+    restart: unless-stopped
+    environment: { UPSTREAM: "http://edge:8089" }
+    healthcheck: { test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"], interval: 3s, timeout: 3s, retries: 30 }
+
+  web:
+    image: ${ADAM_WEB_IMAGE:-ghcr.io/vymalo/another-agentic-system/web:0.81.0}
+    restart: unless-stopped
+
+  chat:
+    <<: *agent
+    environment: { <<: *agent-env, MODEL: demo-chat, A2A_BEARER_TOKENS: demo-chat-token, PUBLIC_URL: "http://chat:8080/" }
+    volumes: ["./vendor/adam-system/agents/chat/agent:/etc/adam/agent:ro"]
+
+  researcher:
+    <<: *agent
+    environment: { <<: *agent-env, MODEL: demo-researcher, A2A_BEARER_TOKENS: demo-researcher-token, PUBLIC_URL: "http://researcher:8080/" }
+    volumes: ["./vendor/adam-system/agents/researcher/agent:/etc/adam/agent:ro"]
+
+  coder:
+    <<: *agent
+    image: *coder-image
+    environment:
+      <<: *agent-env
+      DATABASE_URL: postgres://postgres:demo@postgres:5432/coder
+      MODEL: demo-coder
+      ADAM_PROFILE: coder
+      A2A_BEARER_TOKENS: demo-coder-token
+      PUBLIC_URL: http://coder:8080/
+      WORKSPACE_ROOT: /work
+      GITHUB_API_URL: http://mock-github:8080
+      GITHUB_TOKEN: demo-github-token
+      GITHUB_MCP_URL: http://mock-github-mcp:8080
+      ALLOWED_REPO_HOSTS: git-server
+      ALLOW_LOCAL_REPOS: "true"
+    volumes:
+      - coder-work:/work
+      - ./vendor/adam-system/coder/agent:/etc/adam/agent:ro
+      - ./vendor/adam-system/coder/coder-agent/mcp.json:/etc/adam/agent/mcp.json:ro
+    depends_on:
+      <<: *agent-needs
+      git-server: { condition: service_healthy }
+      mock-github: { condition: service_healthy }
+      mock-github-mcp: { condition: service_healthy }
+
+  # ---- The way in ----
+  edge:
+    image: caddy:2.11.4-alpine
+    restart: unless-stopped
+    ports: ["127.0.0.1:8080:8080", "127.0.0.1:8088:8088"]
+    volumes: ["./config/edge.Caddyfile:/etc/caddy/Caddyfile:ro"]
+    depends_on: { oauth2-proxy: { condition: service_healthy } }
+
+  oauth2-proxy:
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.5-alpine
+    restart: unless-stopped
+    command:
+      - --http-address=0.0.0.0:4180
+      - --upstream=static://202
+      - --provider=oidc
+      - --skip-oidc-discovery=true
+      - --oidc-issuer-url=http://mock-oidc:8080
+      - --oidc-jwks-url=http://mock-oidc:8080/jwks
+      - --redeem-url=http://mock-oidc:8080/token
+      - --login-url=http://127.0.0.1:8099/authorize
+      - --client-id=demo-chat
+      - --client-secret=demo-client-secret
+      - --code-challenge-method=S256
+      - --redirect-url=http://127.0.0.1:8080/oauth2/callback
+      - --email-domain=*
+      - --cookie-secret=demo-cookie-secret-0123456789abc
+      - --cookie-secure=false
+      - --set-authorization-header=true
+      - --skip-jwt-bearer-tokens=true
+      - --extra-jwt-issuers=http://mock-oidc:8080=demo-chat
+      - --skip-provider-button=true
+    depends_on: { mock-oidc: { condition: service_healthy } }
+    healthcheck: { test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4180/ping"], interval: 3s, timeout: 3s, retries: 30 }
+
+  mock-oidc:   # a stand-in: signs everybody in. Never put it on the internet.
+    build: ./vendor/adam-system/mock-oidc
+    restart: unless-stopped
+    environment: { ISSUER: "http://mock-oidc:8080", PUBLIC_URL: "http://127.0.0.1:8099", CLIENT_ID: demo-chat, CLIENT_SECRET: demo-client-secret, WEB_CLIENT_ID: "" }
+    ports: ["127.0.0.1:8099:8080"]
+    volumes: ["./config/users.json:/app/users.json:ro"]
+    healthcheck: { test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"], interval: 3s, timeout: 3s, retries: 30 }
+
+  console:
+    image: node:24-alpine
+    command: ["node", "/app/server.mjs"]
+    user: "1000:1000"
+    restart: unless-stopped
+    ports: ["127.0.0.1:8090:8090"]
+    volumes: ["./console:/app:ro"]
+    depends_on: { seed: { condition: service_completed_successfully }, adam-beacon: { condition: service_started } }
+
+  # ---- What the agents work with ----
+  scripted-model:   # plays the model provider. `--live` replaces it with a real one.
+    <<: *wiremock
+    volumes:
+      - ./vendor/adam-system/scripted-model:/home/wiremock/mappings/agents:ro
+      - ./config/scripted:/home/wiremock/mappings/assistant:ro
+
+  search:   # canned results. `--live` searches the web.
+    build: ./vendor/adam-system/mock-mcp-search
+    environment: { MOCK_MCP_TOKEN: demo-search-token }
+    networks: { default: { aliases: [mock-mcp-search, searxng-mcp] } }
+    healthcheck: { test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"], interval: 3s, timeout: 3s, retries: 30 }
+
+  git-server:
+    build: ./vendor/adam-system/coder/git-server
+    ports: ["127.0.0.1:8093:8080"]
+    volumes: ["git-data:/srv/git"]
+
+  mock-github:   # a stand-in: answers "pull request opened"; the branch and commit on git-server are real
+    <<: *wiremock
+    volumes: ["./vendor/adam-system/coder/mock-github:/home/wiremock:ro"]
+
+  mock-github-mcp:
+    <<: *wiremock
+    volumes: ["./vendor/adam-system/coder/mock-github-mcp:/home/wiremock:ro"]
+
+  # ---- Data and dashboards ----
+  postgres:
+    image: postgres:19.0-alpine3.24
+    restart: unless-stopped
+    environment: { POSTGRES_PASSWORD: demo }
+    volumes: ["postgres-data:/var/lib/postgresql", "./config/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro"]
+    healthcheck: { test: ["CMD-SHELL", "psql -U postgres -h 127.0.0.1 -d coder -c 'select 1'"], interval: 3s, timeout: 3s, retries: 40 }
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["redis-data:/data"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 3s, timeout: 3s, retries: 30 }
+
+  observability:   # OpenTelemetry Collector, Prometheus, Tempo, Loki and Grafana in one container
+    image: grafana/otel-lgtm:0.44.0
+    restart: unless-stopped
+    ports: ["127.0.0.1:3000:3000"]
+    volumes:
+      - ./config/grafana/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/adam.yaml:ro
+      - ./config/grafana/adam-gateway.json:/etc/adam-dashboards/adam-gateway.json:ro
+      - ./config/grafana/adam-treasury.json:/etc/adam-dashboards/adam-treasury.json:ro
+
+secrets:
+  redis-url: { file: ./config/secrets/redis-url }
+  treasury-database-url: { file: ./config/secrets/treasury-database-url }
+
+volumes: { postgres-data: {}, redis-data: {}, artifacts: {}, leaf: {}, coder-work: {}, git-data: {}, seed-state: {}}

@@ -1,0 +1,191 @@
+{
+  "defaultUser": "dev@example.com",
+  "users": {
+    "dev@example.com": {
+      "name": "Dev User",
+      "roles": [
+        "user"
+      ]
+    },
+    "admin@example.com": {
+      "name": "Admin User",
+      "roles": [
+        "admin"
+      ]
+    },
+    "chat-only@example.com": {
+      "name": "Chat Only",
+      "roles": [
+        "chat-only"
+      ]
+    },
+    "guest@example.com": {
+      "name": "Guest (no role)",
+      "roles": []
+    },
+    "someone-else@example.com": {
+      "name": "Someone Else",
+      "roles": [
+        "user"
+      ]
+    },
+    "holder@example.com": {
+      "name": "Holder of platform-restricted",
+      "roles": [
+        "user",
+        "agent.use:platform-restricted"
+      ]
+    },
+    "tool-maker@example.com": {
+      "name": "Tool Maker",
+      "roles": [
+        "tool-maker"
+      ]
+    },
+    "tool-maker-2@example.com": {
+      "name": "Tool Maker Two",
+      "roles": [
+        "tool-maker"
+      ]
+    },
+    "search@example.com": {
+      "name": "Search E2E",
+      "roles": [
+        "user"
+      ]
+    },
+    "usage-ledger@example.com": {
+      "name": "Usage Ledger",
+      "roles": [
+        "user"
+      ]
+    },
+    "team@example.com": {
+      "name": "Team Chat",
+      "roles": [
+        "user"
+      ]
+    },
+    "child-sessions@example.com": {
+      "name": "Child Sessions",
+      "roles": [
+        "user"
+      ]
+    },
+    "child-sessions-person@example.com": {
+      "name": "Child Sessions Person",
+      "roles": [
+        "user"
+      ]
+    },
+    "usage-child@example.com": {
+      "name": "Usage Child",
+      "roles": [
+        "user"
+      ]
+    },
+    "usage-bystander@example.com": {
+      "name": "Usage Bystander",
+      "roles": [
+        "user"
+      ]
+    },
+    "schedules@example.com": {
+      "name": "Schedules Owner",
+      "roles": [
+        "user"
+      ]
+    },
+    "schedules-other@example.com": {
+      "name": "Schedules Other",
+      "roles": [
+        "user"
+      ]
+    },
+    "moderator@example.com": {
+      "name": "Moderator",
+      "roles": [
+        "moderator"
+      ]
+    },
+    "blocked@example.com": {
+      "name": "Blocked Person",
+      "roles": [
+        "user"
+      ]
+    },
+    "newcomer@example.com": {
+      "name": "Newcomer",
+      "roles": [
+        "eraser"
+      ]
+    },
+    "eraser@example.com": {
+      "name": "Eraser",
+      "roles": [
+        "eraser"
+      ]
+    },
+    "eraser-2@example.com": {
+      "name": "Eraser Two",
+      "roles": [
+        "eraser"
+      ]
+    },
+    "prompts@example.com": {
+      "name": "Prompts Sharer",
+      "roles": [
+        "prompt-sharer"
+      ]
+    },
+    "prompts-team@example.com": {
+      "name": "Prompts Team",
+      "roles": [
+        "user",
+        "prompt-team"
+      ]
+    },
+    "prompts-outsider@example.com": {
+      "name": "Prompts Outsider",
+      "roles": [
+        "user"
+      ]
+    },
+    "prompt-signature@example.com": {
+      "name": "Prompt Signature",
+      "roles": [
+        "user"
+      ]
+    },
+    "prompt-envelope@example.com": {
+      "name": "Prompt Envelope",
+      "roles": [
+        "user"
+      ]
+    },
+    "notify@example.com": {
+      "name": "Notify E2E",
+      "roles": [
+        "user"
+      ]
+    },
+    "notify-other@example.com": {
+      "name": "Notify Other",
+      "roles": [
+        "user"
+      ]
+    },
+    "linker@example.com": {
+      "name": "Linker (may push)",
+      "roles": [
+        "linker"
+      ]
+    },
+    "linker-reader@example.com": {
+      "name": "Linker (may only read)",
+      "roles": [
+        "linker"
+      ]
+    }
+  }
+}

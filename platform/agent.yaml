@@ -1,0 +1,62 @@
+# An agent on adam-platform: the operator turns these three objects into a running agent and lists it in its registry.
+# The chat of the demo reads that registry, so "Planner" appears there by itself.
+apiVersion: agents.vymalo.com/v1alpha1
+kind: ModelEndpoint
+metadata: { name: demo-gateway }
+spec:
+  title: The demo's gateway
+  baseUrl: { value: http://edge:8088/openai/v1 }   # the same way in as everybody else, so demo-team pays
+  apiKeySecretRef: { name: planner, key: model-key }
+  models: [demo-chat]
+---
+apiVersion: agents.vymalo.com/v1alpha1
+kind: AgentConfig
+metadata: { name: planner }
+spec:
+  harness:
+    type: adam-rs
+    adam:
+      binary: adam-agent
+      agent:
+        folder:
+          files:
+            instructions.md: |
+              ---
+              name: planner
+              description: Turns a goal into a short list of steps.
+              card:
+                name: Planner
+              ---
+              Your name is Planner.
+              In one sentence: I turn a goal into a short list of steps.
+  model:
+    endpointRef: { name: demo-gateway }
+    model: demo-chat
+  extraEnv:
+    A2A_BINDINGS: standard   # answer the open A2A protocol, with a bearer token
+  environment:
+    image: { ref: __AGENT_IMAGE__ }
+    resources:
+      requests: { cpu: 100m, memory: 128Mi }
+      limits: { memory: 512Mi }
+---
+apiVersion: agents.vymalo.com/v1alpha1
+kind: AgentService
+metadata: { name: planner }
+spec:
+  description: Turns a goal into a short list of steps.
+  configRef: { name: planner }
+  interfaces:
+    a2a:
+      enabled: true
+      bearerTokensSecretRef: { name: planner, key: a2a-token }
+  scaling: { topology: combined, workers: 1 }
+  store:
+    postgres: { secretRef: { name: planner, key: database } }
+  access:
+    audience: ["agent.use:planner"]      # a role of the demo's users (config/users.json)
+    allowFrom:   # the demo's containers, which come in through the node
+      - ipBlock: { cidr: 10.0.0.0/8 }
+      - ipBlock: { cidr: 172.16.0.0/12 }
+      - ipBlock: { cidr: 192.168.0.0/16 }
+  registry: { title: Planner, tags: [demo] }

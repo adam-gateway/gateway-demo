@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: Adam
+    folder: Adam
+    type: file
+    options: { path: /etc/adam-dashboards }

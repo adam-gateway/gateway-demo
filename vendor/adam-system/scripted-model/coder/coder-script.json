@@ -1,0 +1,2761 @@
+{
+  "mappings": [
+    {
+      "name": "coder script: greeting",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "doesNotContain": "function_call_output"
+          },
+          {
+            "matchesJsonPath": {
+              "expression": "$.input[0].content",
+              "matches": "(?is)^\\s*(hi|hello|hey)\\b.*"
+            }
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-greeting",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "message",
+              "id": "msg-coder-script-greeting",
+              "status": "completed",
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "output_text",
+                  "text": "Hi! I'm {{regexExtract (jsonPath request.body '$.instructions') 'Your name is ([A-Za-z0-9 _-]+)' 'name'}}{{name.0}}. {{regexExtract (jsonPath request.body '$.instructions') 'In one sentence: ([^.]+)' 'summary'}}{{summary.0}}. What can I help with?",
+                  "annotations": []
+                }
+              ]
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script 0b: prepare_workspace after a greeting",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "doesNotContain": "[mock:scratch]"
+          },
+          {
+            "doesNotContain": "[mock:create-repo]"
+          },
+          {
+            "contains": "stop0000"
+          },
+          {
+            "doesNotContain": "coder-call-1"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-coder-call-1",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-coder-call-1",
+              "call_id": "coder-call-1",
+              "name": "prepare_workspace",
+              "arguments": "{\"repo_url\":\"http://git-server:8080/local/sandbox.git\",\"base_branch\":\"main\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script 0: prepare_workspace",
+      "priority": 2,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "doesNotContain": "function_call_output"
+          },
+          {
+            "doesNotContain": "coder-call-1"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-coder-call-1",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-coder-call-1",
+              "call_id": "coder-call-1",
+              "name": "prepare_workspace",
+              "arguments": "{\"repo_url\":\"http://git-server:8080/local/sandbox.git\",\"base_branch\":\"main\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script 1a: github__list_branches",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "coder-call-1"
+          },
+          {
+            "doesNotContain": "coder-gh-1"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-coder-gh-1",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-coder-gh-1",
+              "call_id": "coder-gh-1",
+              "name": "github__list_branches",
+              "arguments": "{\"owner\":\"local\",\"repo\":\"sandbox\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script 1: write_file",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "coder-gh-1"
+          },
+          {
+            "doesNotContain": "coder-call-2"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-coder-call-2",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-coder-call-2",
+              "call_id": "coder-call-2",
+              "name": "write_file",
+              "arguments": "{\"path\":\"hello.txt\",\"content\":\"hello\\n\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script 2: run_checks",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "coder-call-2"
+          },
+          {
+            "doesNotContain": "coder-call-3"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-coder-call-3",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-coder-call-3",
+              "call_id": "coder-call-3",
+              "name": "run_checks",
+              "arguments": "{\"command\":\"sh ./check.sh\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script 3: commit_and_push",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "coder-call-3"
+          },
+          {
+            "doesNotContain": "coder-call-4"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-coder-call-4",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-coder-call-4",
+              "call_id": "coder-call-4",
+              "name": "commit_and_push",
+              "arguments": "{\"message\":\"feat: add hello.txt\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script 4: open_pull_request",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "coder-call-4"
+          },
+          {
+            "doesNotContain": "coder-call-5"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-coder-call-5",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-coder-call-5",
+              "call_id": "coder-call-5",
+              "name": "open_pull_request",
+              "arguments": "{\"title\":\"feat: add hello.txt\",\"body\":\"## Summary\\n\\nAdds `hello.txt` to the repository root, containing the single line `hello`.\\n\\n## Verification\\n\\n- `sh ./check.sh`: passed (exit code 0)\\n\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script 5: final answer",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "coder-call-5"
+          },
+          {
+            "doesNotContain": "coder-call-6"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-final",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "message",
+              "id": "msg-coder-script-final",
+              "status": "completed",
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "output_text",
+                  "text": "Opened the pull request: hello.txt is added on a new branch and the checks passed.",
+                  "annotations": []
+                }
+              ]
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (files) 0: prepare_workspace",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "[mock:files]"
+          },
+          {
+            "doesNotContain": "function_call_output"
+          },
+          {
+            "doesNotContain": "fl-call-1"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-fl-call-1",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-fl-call-1",
+              "call_id": "fl-call-1",
+              "name": "prepare_workspace",
+              "arguments": "{\"repo_url\":\"http://git-server:8080/local/sandbox.git\",\"base_branch\":\"main\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (files) 1: read_file",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "fl-call-1"
+          },
+          {
+            "doesNotContain": "fl-call-2"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-fl-call-2",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-fl-call-2",
+              "call_id": "fl-call-2",
+              "name": "read_file",
+              "arguments": "{\"path\":\"README.md\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (files) 2: write_file",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "fl-call-2"
+          },
+          {
+            "doesNotContain": "fl-call-3"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-fl-call-3",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-fl-call-3",
+              "call_id": "fl-call-3",
+              "name": "write_file",
+              "arguments": "{\"path\":\"hello.txt\",\"content\":\"hello\\n\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (files) 3: run_checks",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "fl-call-3"
+          },
+          {
+            "doesNotContain": "fl-call-4"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-fl-call-4",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-fl-call-4",
+              "call_id": "fl-call-4",
+              "name": "run_checks",
+              "arguments": "{\"command\":\"sh ./check.sh\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (files) 4: commit_and_push",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "fl-call-4"
+          },
+          {
+            "doesNotContain": "fl-call-5"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-fl-call-5",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-fl-call-5",
+              "call_id": "fl-call-5",
+              "name": "commit_and_push",
+              "arguments": "{\"message\":\"feat: add hello.txt\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (files) 5: open_pull_request",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "fl-call-5"
+          },
+          {
+            "doesNotContain": "fl-call-6"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-fl-call-6",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-fl-call-6",
+              "call_id": "fl-call-6",
+              "name": "open_pull_request",
+              "arguments": "{\"title\":\"feat: add hello.txt\",\"body\":\"## Summary\\n\\nAdds `hello.txt` to the repository root, containing the single line `hello`, written with write_file.\\n\\n## Verification\\n\\n- `sh ./check.sh`: passed (exit code 0)\\n\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (files) 6: final answer",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "fl-call-6"
+          },
+          {
+            "doesNotContain": "fl-call-7"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-final",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "message",
+              "id": "msg-coder-script-final",
+              "status": "completed",
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "output_text",
+                  "text": "Opened the pull request: hello.txt is written on a new branch and the checks passed (files).",
+                  "annotations": []
+                }
+              ]
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (scratch) 0: start_scratch",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "[mock:scratch]"
+          },
+          {
+            "doesNotContain": "function_call_output"
+          },
+          {
+            "doesNotContain": "sc-call-1"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-sc-call-1-{{regexExtract request.body 'fib-[0-9a-f]+'}}",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-sc-call-1",
+              "call_id": "sc-call-1",
+              "name": "start_scratch",
+              "arguments": "{\"name\":\"fib\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (scratch) 1: write_file",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "sc-call-1"
+          },
+          {
+            "doesNotContain": "sc-call-2"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-sc-call-2-{{regexExtract request.body 'fib-[0-9a-f]+'}}",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-sc-call-2",
+              "call_id": "sc-call-2",
+              "name": "write_file",
+              "arguments": "{\"path\":\"fib.sh\",\"content\":\"echo 0 1 1 2 3 5 8\\n\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (scratch) 2: write_file",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "sc-call-2"
+          },
+          {
+            "doesNotContain": "sc-call-3"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-sc-call-3-{{regexExtract request.body 'fib-[0-9a-f]+'}}",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-sc-call-3",
+              "call_id": "sc-call-3",
+              "name": "write_file",
+              "arguments": "{\"path\":\"check.sh\",\"content\":\"test \\\"$(sh fib.sh)\\\" = \\\"0 1 1 2 3 5 8\\\"\\n\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (scratch) 3: run_checks",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "sc-call-3"
+          },
+          {
+            "doesNotContain": "sc-call-4"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-sc-call-4-{{regexExtract request.body 'fib-[0-9a-f]+'}}",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-sc-call-4",
+              "call_id": "sc-call-4",
+              "name": "run_checks",
+              "arguments": "{\"repo\":\"fib\",\"command\":\"sh ./check.sh\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (scratch) 4: question",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "sc-call-4"
+          },
+          {
+            "doesNotContain": "sc-call-5"
+          },
+          {
+            "doesNotContain": "Publish it to"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-sc-question-{{regexExtract request.body 'fib-[0-9a-f]+'}}",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "message",
+              "id": "msg-coder-script-sc-question",
+              "status": "completed",
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "output_text",
+                  "text": "fib.sh is written and its check passes. The project is temporary, so which repository should I publish it to?",
+                  "annotations": []
+                }
+              ]
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (scratch) 5: publish_scratch",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "sc-call-4"
+          },
+          {
+            "contains": "Publish it to"
+          },
+          {
+            "doesNotContain": "sc-call-5"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-sc-call-5-{{regexExtract request.body 'fib-[0-9a-f]+'}}",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-sc-call-5",
+              "call_id": "sc-call-5",
+              "name": "publish_scratch",
+              "arguments": "{\"repo_url\":\"http://git-server:8080/scratch/{{regexExtract request.body 'fib-[0-9a-f]+'}}.git\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (scratch) 6: commit_and_push",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "sc-call-5"
+          },
+          {
+            "doesNotContain": "sc-call-6"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-sc-call-6-{{regexExtract request.body 'fib-[0-9a-f]+'}}",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-sc-call-6",
+              "call_id": "sc-call-6",
+              "name": "commit_and_push",
+              "arguments": "{\"repo\":\"{{regexExtract request.body 'fib-[0-9a-f]+'}}\",\"message\":\"feat: add fib.sh\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (scratch) 7: open_pull_request",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "sc-call-6"
+          },
+          {
+            "doesNotContain": "sc-call-7"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-sc-call-7-{{regexExtract request.body 'fib-[0-9a-f]+'}}",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-sc-call-7",
+              "call_id": "sc-call-7",
+              "name": "open_pull_request",
+              "arguments": "{\"repo\":\"{{regexExtract request.body 'fib-[0-9a-f]+'}}\",\"title\":\"feat: add fib.sh\",\"body\":\"## Summary\\n\\nAdds `fib.sh`, which prints the first seven Fibonacci numbers, built and checked in a scratch project and published here.\\n\\n## Verification\\n\\n- `sh ./check.sh`: passed (exit code 0)\\n\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (scratch) 8: final answer",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "sc-call-7"
+          },
+          {
+            "doesNotContain": "sc-call-8"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-sc-final-{{regexExtract request.body 'fib-[0-9a-f]+'}}",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "message",
+              "id": "msg-coder-script-sc-final",
+              "status": "completed",
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "output_text",
+                  "text": "Opened the pull request: fib.sh is published to the new repository and the checks passed (scratch).",
+                  "annotations": []
+                }
+              ]
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (second-repo) 0: prepare_workspace",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "[mock:second-repo]"
+          },
+          {
+            "doesNotContain": "function_call_output"
+          },
+          {
+            "doesNotContain": "sr-call-1"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-sr-call-1",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-sr-call-1",
+              "call_id": "sr-call-1",
+              "name": "prepare_workspace",
+              "arguments": "{\"repo_url\":\"http://git-server:8080/local/sandbox.git\",\"base_branch\":\"main\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (second-repo) 1: request_repository",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "sr-call-1"
+          },
+          {
+            "doesNotContain": "sr-call-2"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-sr-call-2",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-sr-call-2",
+              "call_id": "sr-call-2",
+              "name": "request_repository",
+              "arguments": "{\"repo_url\":\"http://git-server:8080/local/library.git\",\"reason\":\"the shared greeting lives in greeting.txt there\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (second-repo) 2: prepare_workspace",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "sr-call-2"
+          },
+          {
+            "doesNotContain": "sr-call-3"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-sr-call-3",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-sr-call-3",
+              "call_id": "sr-call-3",
+              "name": "prepare_workspace",
+              "arguments": "{\"repo_url\":\"http://git-server:8080/local/library.git\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (second-repo) 3: read_file",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "sr-call-3"
+          },
+          {
+            "doesNotContain": "sr-call-4"
+          },
+          {
+            "contains": "slot: library"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-sr-call-4",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-sr-call-4",
+              "call_id": "sr-call-4",
+              "name": "read_file",
+              "arguments": "{\"path\":\"greeting.txt\",\"repo\":\"library\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (second-repo) 4: write_file",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "sr-call-4"
+          },
+          {
+            "doesNotContain": "sr-call-5"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-sr-call-5",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-sr-call-5",
+              "call_id": "sr-call-5",
+              "name": "write_file",
+              "arguments": "{\"path\":\"hello.txt\",\"content\":\"hello from library\\n\",\"repo\":\"sandbox\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (second-repo) 5: run_checks",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "sr-call-5"
+          },
+          {
+            "doesNotContain": "sr-call-6"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-sr-call-6",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-sr-call-6",
+              "call_id": "sr-call-6",
+              "name": "run_checks",
+              "arguments": "{\"command\":\"sh ./check.sh\",\"repo\":\"sandbox\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (second-repo) 6: commit_and_push",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "sr-call-6"
+          },
+          {
+            "doesNotContain": "sr-call-7"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-sr-call-7",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-sr-call-7",
+              "call_id": "sr-call-7",
+              "name": "commit_and_push",
+              "arguments": "{\"message\":\"feat: add the shared greeting\",\"repo\":\"sandbox\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (second-repo) 7: open_pull_request",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "sr-call-7"
+          },
+          {
+            "doesNotContain": "sr-call-8"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-sr-call-8",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-sr-call-8",
+              "call_id": "sr-call-8",
+              "name": "open_pull_request",
+              "arguments": "{\"title\":\"feat: add the shared greeting\",\"body\":\"## Summary\\n\\nAdds `hello.txt` with the shared greeting that lives in `greeting.txt` of the library repository, which the person agreed to add to the workspace.\\n\\n## Verification\\n\\n- `sh ./check.sh` in the repository: passed (exit code 0)\\n\",\"repo\":\"sandbox\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (second-repo) 8: final answer (granted)",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "sr-call-8"
+          },
+          {
+            "doesNotContain": "sr-call-9"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-final-granted",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "message",
+              "id": "msg-coder-script-final-granted",
+              "status": "completed",
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "output_text",
+                  "text": "Opened the pull request: the shared greeting of the library repository is in hello.txt (second-repo).",
+                  "annotations": []
+                }
+              ]
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (second-repo) 3: final question (refused)",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "sr-call-3"
+          },
+          {
+            "doesNotContain": "sr-call-4"
+          },
+          {
+            "contains": "is not a repository the person named"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-final-refused",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "message",
+              "id": "msg-coder-script-final-refused",
+              "status": "completed",
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "output_text",
+                  "text": "I could not add the library repository to the workspace, so the greeting is not in hello.txt yet. Which repository should I take it from, or should I stop?",
+                  "annotations": []
+                }
+              ]
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (create-repo) 0: start_scratch",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "[mock:create-repo]"
+          },
+          {
+            "doesNotContain": "function_call_output"
+          },
+          {
+            "doesNotContain": "cr-call-1"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-cr-call-1-{{regexExtract request.body 'fib-[0-9a-f]+'}}",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-cr-call-1",
+              "call_id": "cr-call-1",
+              "name": "start_scratch",
+              "arguments": "{\"name\":\"fib\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (create-repo) 1: write_file",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "cr-call-1"
+          },
+          {
+            "doesNotContain": "cr-call-2"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-cr-call-2-{{regexExtract request.body 'fib-[0-9a-f]+'}}",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-cr-call-2",
+              "call_id": "cr-call-2",
+              "name": "write_file",
+              "arguments": "{\"path\":\"fib.sh\",\"content\":\"echo 0 1 1 2 3 5 8\\n\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (create-repo) 2: write_file",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "cr-call-2"
+          },
+          {
+            "doesNotContain": "cr-call-3"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-cr-call-3-{{regexExtract request.body 'fib-[0-9a-f]+'}}",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-cr-call-3",
+              "call_id": "cr-call-3",
+              "name": "write_file",
+              "arguments": "{\"path\":\"check.sh\",\"content\":\"test \\\"$(sh fib.sh)\\\" = \\\"0 1 1 2 3 5 8\\\"\\n\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (create-repo) 3: run_checks",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "cr-call-3"
+          },
+          {
+            "doesNotContain": "cr-call-4"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-cr-call-4-{{regexExtract request.body 'fib-[0-9a-f]+'}}",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-cr-call-4",
+              "call_id": "cr-call-4",
+              "name": "run_checks",
+              "arguments": "{\"repo\":\"fib\",\"command\":\"sh ./check.sh\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (create-repo) 4: question",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "cr-call-4"
+          },
+          {
+            "doesNotContain": "cr-call-5"
+          },
+          {
+            "doesNotContain": "Create scratch/"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-cr-4-{{regexExtract request.body 'fib-[0-9a-f]+'}}",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "message",
+              "id": "msg-coder-script-cr-4",
+              "status": "completed",
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "output_text",
+                  "text": "fib.sh is written and its check passes. The project is temporary, so where should it go? I can create a repository for it if you say so.",
+                  "annotations": []
+                }
+              ]
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (create-repo) 5: create_repository",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "cr-call-4"
+          },
+          {
+            "contains": "Create scratch/"
+          },
+          {
+            "doesNotContain": "cr-call-5"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-cr-call-5-{{regexExtract request.body 'fib-[0-9a-f]+'}}",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-cr-call-5",
+              "call_id": "cr-call-5",
+              "name": "create_repository",
+              "arguments": "{\"owner\":\"scratch\",\"name\":\"{{regexExtract request.body 'fib-[0-9a-f]+'}}\",\"description\":\"The first seven Fibonacci numbers\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (create-repo) 6: create_repository again",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "cr-call-5"
+          },
+          {
+            "doesNotContain": "cr-call-6"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-cr-call-6-{{regexExtract request.body 'fib-[0-9a-f]+'}}",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-cr-call-6",
+              "call_id": "cr-call-6",
+              "name": "create_repository",
+              "arguments": "{\"owner\":\"scratch\",\"name\":\"{{regexExtract request.body 'fib-[0-9a-f]+'}}\",\"description\":\"The first seven Fibonacci numbers\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (create-repo) 7: publish_scratch",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "cr-call-6"
+          },
+          {
+            "contains": "(private, empty"
+          },
+          {
+            "doesNotContain": "cr-call-7"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-cr-call-7-{{regexExtract request.body 'fib-[0-9a-f]+'}}",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-cr-call-7",
+              "call_id": "cr-call-7",
+              "name": "publish_scratch",
+              "arguments": "{\"repo_url\":\"http://git-server:8080/scratch/{{regexExtract request.body 'fib-[0-9a-f]+'}}.git\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (create-repo) 8: commit_and_push",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "cr-call-7"
+          },
+          {
+            "doesNotContain": "cr-call-8"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-cr-call-8-{{regexExtract request.body 'fib-[0-9a-f]+'}}",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-cr-call-8",
+              "call_id": "cr-call-8",
+              "name": "commit_and_push",
+              "arguments": "{\"repo\":\"{{regexExtract request.body 'fib-[0-9a-f]+'}}\",\"message\":\"feat: add fib.sh\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (create-repo) 9: open_pull_request",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "cr-call-8"
+          },
+          {
+            "doesNotContain": "cr-call-9"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-cr-call-9-{{regexExtract request.body 'fib-[0-9a-f]+'}}",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc-cr-call-9",
+              "call_id": "cr-call-9",
+              "name": "open_pull_request",
+              "arguments": "{\"repo\":\"{{regexExtract request.body 'fib-[0-9a-f]+'}}\",\"title\":\"feat: add fib.sh\",\"body\":\"## Summary\\n\\nAdds `fib.sh`, which prints the first seven Fibonacci numbers, built and checked in a scratch project and published to a repository created for it, which the person agreed to.\\n\\n## Verification\\n\\n- `sh ./check.sh`: passed (exit code 0)\\n\"}",
+              "status": "completed"
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (create-repo) 10: final answer (created)",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "cr-call-9"
+          },
+          {
+            "doesNotContain": "cr-call-10"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-cr-10-{{regexExtract request.body 'fib-[0-9a-f]+'}}",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "message",
+              "id": "msg-coder-script-cr-10",
+              "status": "completed",
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "output_text",
+                  "text": "Opened the pull request: fib.sh is in the new repository and the checks passed (create-repo).",
+                  "annotations": []
+                }
+              ]
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script (create-repo) 11: final answer (declined)",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          },
+          {
+            "contains": "cr-call-6"
+          },
+          {
+            "contains": "declined"
+          },
+          {
+            "doesNotContain": "cr-call-7"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-coder-script-cr-11-{{regexExtract request.body 'fib-[0-9a-f]+'}}",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-coder",
+          "output": [
+            {
+              "type": "message",
+              "id": "msg-coder-script-cr-11",
+              "status": "completed",
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "output_text",
+                  "text": "I did not create the repository, so fib.sh stays in the temporary scratch project. Which repository should I publish it to?",
+                  "annotations": []
+                }
+              ]
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "total_tokens": 120,
+            "input_tokens_details": {
+              "cached_tokens": 64
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coder script: off-script request is a 404",
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-coder"
+            }
+          }
+        ]
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "error": {
+            "message": "mock-coder: this request is not on the script (no scripted tool-call id fits its history); see dev/wiremock/mock-openai/mappings/coder-script.json",
+            "type": "invalid_request_error",
+            "param": null,
+            "code": "off_script"
+          }
+        }
+      }
+    }
+  ]
+}

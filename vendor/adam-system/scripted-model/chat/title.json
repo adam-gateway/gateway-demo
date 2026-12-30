@@ -1,0 +1,362 @@
+{
+  "mappings": [
+    {
+      "name": "title: a conversation that holds [mock:title-slow] is titled after six seconds, so a thread can be deleted while its title is on its way (cargo xtask dev e2e delete)",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-title"
+            }
+          },
+          {
+            "contains": "[mock:title-slow]"
+          }
+        ],
+        "headers": {
+          "Prompt-User-Signature": {
+            "matches": "^[A-Za-z0-9_-]{16,}$"
+          },
+          "Prompt-Binding": {
+            "matches": "^[A-Za-z0-9_-]{16,}$"
+          },
+          "Authorization": {
+            "absent": true
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "fixedDelayMilliseconds": 6000,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-title-slow",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-title",
+          "output": [
+            {
+              "type": "message",
+              "id": "msg-title-slow",
+              "status": "completed",
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "output_text",
+                  "text": "Slow mock title",
+                  "annotations": []
+                }
+              ]
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 3,
+            "total_tokens": 103
+          }
+        }
+      }
+    },
+    {
+      "name": "title: the conversation asks for a failing model, so the thread keeps the first words of its first message",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-title"
+            }
+          },
+          {
+            "contains": "[mock:title-error]"
+          }
+        ],
+        "headers": {
+          "Prompt-User-Signature": {
+            "matches": "^[A-Za-z0-9_-]{16,}$"
+          },
+          "Prompt-Binding": {
+            "matches": "^[A-Za-z0-9_-]{16,}$"
+          },
+          "Authorization": {
+            "absent": true
+          }
+        }
+      },
+      "response": {
+        "status": 500,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "error": {
+            "message": "the mock title model is down on request",
+            "type": "server_error"
+          }
+        }
+      }
+    },
+    {
+      "name": "title: the conversation has no topic yet, so the model says NONE",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-title"
+            }
+          },
+          {
+            "contains": "[mock:untitled]"
+          }
+        ],
+        "headers": {
+          "Prompt-User-Signature": {
+            "matches": "^[A-Za-z0-9_-]{16,}$"
+          },
+          "Prompt-Binding": {
+            "matches": "^[A-Za-z0-9_-]{16,}$"
+          },
+          "Authorization": {
+            "absent": true
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-title-none",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-title",
+          "output": [
+            {
+              "type": "message",
+              "id": "msg-title-none",
+              "status": "completed",
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "output_text",
+                  "text": "NONE",
+                  "annotations": []
+                }
+              ]
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 1,
+            "total_tokens": 101
+          }
+        }
+      }
+    },
+    {
+      "name": "title: the first ask about a conversation that holds [mock:title-chinese] is answered in Chinese (a model that drifts); every later ask gets the default title",
+      "priority": 1,
+      "scenarioName": "title-chinese-once",
+      "requiredScenarioState": "Started",
+      "newScenarioState": "said-in-chinese",
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-title"
+            }
+          },
+          {
+            "contains": "[mock:title-chinese]"
+          }
+        ],
+        "headers": {
+          "Prompt-User-Signature": {
+            "matches": "^[A-Za-z0-9_-]{16,}$"
+          },
+          "Prompt-Binding": {
+            "matches": "^[A-Za-z0-9_-]{16,}$"
+          },
+          "Authorization": {
+            "absent": true
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-title-zh-once",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-title",
+          "output": [
+            {
+              "type": "message",
+              "id": "msg-title-zh-once",
+              "status": "completed",
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "output_text",
+                  "text": "绘图导出问题",
+                  "annotations": []
+                }
+              ]
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 6,
+            "total_tokens": 106
+          }
+        }
+      }
+    },
+    {
+      "name": "title: a conversation that holds [mock:title-zh] is titled in Chinese, as a Chinese conversation should be",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-title"
+            }
+          },
+          {
+            "contains": "[mock:title-zh]"
+          }
+        ],
+        "headers": {
+          "Prompt-User-Signature": {
+            "matches": "^[A-Za-z0-9_-]{16,}$"
+          },
+          "Prompt-Binding": {
+            "matches": "^[A-Za-z0-9_-]{16,}$"
+          },
+          "Authorization": {
+            "absent": true
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-title-zh",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-title",
+          "output": [
+            {
+              "type": "message",
+              "id": "msg-title-zh",
+              "status": "completed",
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "output_text",
+                  "text": "登录页面修复",
+                  "annotations": []
+                }
+              ]
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 6,
+            "total_tokens": 106
+          }
+        }
+      }
+    },
+    {
+      "name": "title: any other conversation is titled \"Mock thread title\"",
+      "priority": 2,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "(/v1)?/responses",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": {
+              "expression": "$.model",
+              "equalTo": "mock-title"
+            }
+          }
+        ],
+        "headers": {
+          "Prompt-User-Signature": {
+            "matches": "^[A-Za-z0-9_-]{16,}$"
+          },
+          "Prompt-Binding": {
+            "matches": "^[A-Za-z0-9_-]{16,}$"
+          },
+          "Authorization": {
+            "absent": true
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "id": "resp-title",
+          "object": "response",
+          "created_at": 1700000000,
+          "status": "completed",
+          "model": "mock-title",
+          "output": [
+            {
+              "type": "message",
+              "id": "msg-title",
+              "status": "completed",
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "output_text",
+                  "text": "Mock thread title",
+                  "annotations": []
+                }
+              ]
+            }
+          ],
+          "usage": {
+            "input_tokens": 100,
+            "output_tokens": 4,
+            "total_tokens": 104
+          }
+        }
+      }
+    }
+  ]
+}
