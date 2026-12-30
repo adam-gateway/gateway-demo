@@ -6,9 +6,9 @@ cd "$(dirname "$0")/.."
 name=adam-demo
 node=$name-control-plane
 version=0.31.0
-charts=${ADAM_PLATFORM_CHARTS:-oci://ghcr.io/vymalo/another-agentic-platform/charts}
-operator=${ADAM_PLATFORM_IMAGE:-ghcr.io/vymalo/another-agentic-platform/operator}
-agent=${ADAM_AGENT_IMAGE:-ghcr.io/vymalo/another-adam-rs/agent:0.59.0}
+charts=${ADAM_PLATFORM_CHARTS:-oci://ghcr.io/adam-gateway/adam-platform/charts}
+operator=${ADAM_PLATFORM_IMAGE:-ghcr.io/adam-gateway/adam-platform/operator}
+agent=${ADAM_AGENT_IMAGE:-ghcr.io/adam-gateway/adam-rs/agent:0.59.0}
 mkdir -p .platform
 export KUBECONFIG="$PWD/.platform/kubeconfig"   # your own kubeconfig is not touched
 

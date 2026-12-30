@@ -3,8 +3,8 @@
 name: adam-demo
 
 x-images:
-  coder: &coder-image ${ADAM_CODER_IMAGE:-ghcr.io/vymalo/another-adam-rs/coder:0.59.0-slim}
-  agent: &agent-image ${ADAM_AGENT_IMAGE:-ghcr.io/vymalo/another-adam-rs/agent:0.59.0}
+  coder: &coder-image ${ADAM_CODER_IMAGE:-ghcr.io/adam-gateway/adam-rs/coder:0.59.0-slim}
+  agent: &agent-image ${ADAM_AGENT_IMAGE:-ghcr.io/adam-gateway/adam-rs/agent:0.59.0}
   wiremock: &wiremock-image wiremock/wiremock:3.13.2
 
 x-wiremock: &wiremock
@@ -36,7 +36,7 @@ x-agent-env: &agent-env
 services:
   # ---- The model gateway, its billing and the relay ----
   adam-gateway:
-    image: ${ADAM_GATEWAY_IMAGE:-ghcr.io/vaam-apps/adam-gateway:6.27.0}
+    image: ${ADAM_GATEWAY_IMAGE:-ghcr.io/adam-gateway/adam-gateway:6.27.0}
     command: ["--config", "/etc/adam/gateway.yaml"]
     restart: unless-stopped
     secrets: [redis-url]
@@ -47,7 +47,7 @@ services:
       scripted-model: { condition: service_healthy, required: false }
 
   adam-treasury:
-    image: ${ADAM_TREASURY_IMAGE:-ghcr.io/vaam-apps/adam-treasury:0.22.0}
+    image: ${ADAM_TREASURY_IMAGE:-ghcr.io/adam-gateway/adam-treasury:0.22.0}
     command: ["serve", "--config", "/etc/adam/treasury.yaml"]
     restart: unless-stopped
     secrets: [treasury-database-url]
@@ -55,7 +55,7 @@ services:
     depends_on: { postgres: { condition: service_healthy } }
 
   adam-beacon:
-    image: ${ADAM_BEACON_IMAGE:-ghcr.io/vaam-apps/adam-beacon:2.0.1}
+    image: ${ADAM_BEACON_IMAGE:-ghcr.io/adam-gateway/adam-beacon:2.0.1}
     command: ["--config", "/etc/adam/beacon.yaml"]
     restart: unless-stopped
     secrets: [redis-url]
@@ -72,7 +72,7 @@ services:
 
   # ---- Chats and agents ----
   orchestrator:
-    image: ${ADAM_SYSTEM_IMAGE:-ghcr.io/vymalo/another-agentic-system/orchestrator:0.81.0}
+    image: ${ADAM_SYSTEM_IMAGE:-ghcr.io/adam-gateway/adam-system/orchestrator:0.81.0}
     restart: unless-stopped
     environment:
       ORCH_CONFIG_FILE: /etc/orchestrator/config.yaml
@@ -108,7 +108,7 @@ services:
     healthcheck: { test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"], interval: 3s, timeout: 3s, retries: 30 }
 
   web:
-    image: ${ADAM_WEB_IMAGE:-ghcr.io/vymalo/another-agentic-system/web:0.81.0}
+    image: ${ADAM_WEB_IMAGE:-ghcr.io/adam-gateway/adam-system/web:0.81.0}
     restart: unless-stopped
 
   chat:
